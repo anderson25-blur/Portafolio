@@ -45,29 +45,33 @@
     .lp-filter select:focus, .lp-filter input:focus { border-color:#a6ff00; box-shadow:0 0 0 3px rgba(166,255,0,.12); }
     .lp-count { color:#9aa89d; font-size:13px; padding-bottom:10px; }
 
-    .lp-grid { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:18px; }
-    .lp-card {
-      display:flex; flex-direction:column; min-width:0;
+    .lp-grid { display:grid; grid-template-columns: 1fr; gap:18px; }
+    .lp-week-group {
       background: linear-gradient(160deg, rgba(22,32,24,.96), rgba(10,14,11,.96));
       border:1px solid rgba(175,220,183,.14);
-      border-radius:16px; padding:20px; position:relative; overflow:hidden;
-      transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+      border-radius:18px; padding:22px; position:relative; overflow:hidden;
     }
-    .lp-card::before { content:""; position:absolute; top:0; left:0; width:100%; height:3px; background:linear-gradient(90deg,#a6ff00,#22e0ff,transparent); opacity:.8; }
-    .lp-card:hover { transform: translateY(-4px); border-color: rgba(166,255,0,.45); box-shadow: 0 18px 40px rgba(0,0,0,.35), 0 0 28px rgba(166,255,0,.06); }
-    .lp-card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:14px; }
-    .lp-badge { display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:999px; background:rgba(166,255,0,.1); border:1px solid rgba(166,255,0,.28); color:#c8ff52; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
-    .lp-week { color:#7f8d83; font-size:11px; font-weight:700; letter-spacing:.06em; white-space:nowrap; }
-    .lp-card h3 { font-family:'Rajdhani',sans-serif; font-size:24px; line-height:1.1; margin:0 0 10px; color:#f3f8f1; word-break:break-word; }
-    .lp-card p.lp-desc { color:#9aa89d; font-size:13px; line-height:1.65; margin:0 0 14px; word-break:break-word; }
-    .lp-url { display:block; color:#7fdfff; font-size:12px; line-height:1.6; word-break:break-all; margin-bottom:18px; text-decoration:none; }
+    .lp-week-group::before { content:""; position:absolute; top:0; left:0; width:100%; height:3px; background:linear-gradient(90deg,#a6ff00,#22e0ff,transparent); opacity:.9; }
+    .lp-week-group-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:18px; flex-wrap:wrap; }
+    .lp-badge { display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:999px; background:rgba(166,255,0,.1); border:1px solid rgba(166,255,0,.28); color:#c8ff52; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; margin-bottom:10px; }
+    .lp-week-title { font-family:'Rajdhani',sans-serif; font-size:34px; line-height:1; margin:0; color:#f3f8f1; text-transform:uppercase; }
+    .lp-week-sub { margin:8px 0 0; color:#9aa89d; font-size:13px; }
+    .lp-week-links { display:grid; gap:12px; }
+    .lp-link-item {
+      display:flex; align-items:flex-start; justify-content:space-between; gap:16px;
+      padding:16px; border:1px solid rgba(255,255,255,.08); border-radius:14px; background:rgba(255,255,255,.03);
+    }
+    .lp-link-item-main { min-width:0; flex:1; }
+    .lp-link-title { margin:0 0 6px; font-size:16px; font-weight:700; color:#f2f7f1; word-break:break-word; }
+    .lp-desc { color:#9aa89d; font-size:13px; line-height:1.65; margin:0 0 10px; word-break:break-word; }
+    .lp-url { display:block; color:#7fdfff; font-size:12px; line-height:1.6; word-break:break-all; margin:0; text-decoration:none; }
     .lp-url:hover { text-decoration:underline; color:#b8f1ff; }
-    .lp-actions { margin-top:auto; display:flex; gap:10px; flex-wrap:wrap; }
+    .lp-actions { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-start; }
     .lp-btn {
       display:inline-flex; align-items:center; justify-content:center; gap:8px;
       padding:12px 16px; border-radius:10px; font-family:'Rajdhani',sans-serif;
       font-size:15px; font-weight:700; letter-spacing:.03em; text-decoration:none; cursor:pointer; border:1px solid transparent;
-      transition:.2s ease; min-width:140px;
+      transition:.2s ease; min-width:140px; white-space:nowrap;
     }
     .lp-btn-primary { background: linear-gradient(100deg, #a6ff00, #d4ff5c); color:#0a0f0c; box-shadow:0 8px 24px rgba(166,255,0,.18); }
     .lp-btn-primary:hover { transform:translateY(-2px); filter:brightness(1.05); box-shadow:0 10px 28px rgba(166,255,0,.28); }
@@ -82,16 +86,17 @@
     .lp-skeleton { height: 220px; border-radius:16px; background: linear-gradient(90deg, rgba(255,255,255,.03), rgba(166,255,0,.06), rgba(255,255,255,.03)); background-size:200% 100%; animation: lpShimmer 1.4s infinite; border:1px solid rgba(255,255,255,.06); }
     @keyframes lpShimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
 
-    @media (max-width: 980px) { .lp-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+    @media (max-width: 980px) { .lp-link-item { flex-direction:column; } .lp-actions { width:100%; } }
     @media (max-width: 640px) {
       .lp-wrap { width: min(1180px, calc(100% - 28px)); padding-top:18px; }
-      .lp-grid { grid-template-columns: 1fr; }
       .lp-filter, .lp-filter select, .lp-filter input { width:100%; min-width:0; }
       .lp-filters { width:100%; flex-direction:column; align-items:stretch; }
-      .lp-actions { flex-direction:column; }
+      .lp-actions { flex-direction:column; width:100%; }
       .lp-btn { width:100%; }
       .lp-hero h1 { font-size: 48px; }
       .lp-top { margin-bottom: 18px; }
+      .lp-week-title { font-size: 30px; }
+      .lp-week-group { padding: 16px; }
     }
   </style>
 </head>
@@ -231,24 +236,48 @@
         return;
       }
 
-      grid.innerHTML = filtered.map(item => {
-        const url = safeUrl(item.url);
-        const titulo = escapeHtml(item.titulo || 'Enlace sin título');
-        const desc = item.descripcion ? '<p class="lp-desc">' + escapeHtml(item.descripcion) + '</p>' : '';
-        const urlText = escapeHtml(item.url || '');
-        return '<article class="lp-card">' +
-          '<div class="lp-card-top">' +
-            '<span class="lp-badge">Enlace / Video</span>' +
-            '<span class="lp-week">' + escapeHtml(weekLabel(item.unidad, item.semana)) + '</span>' +
+      // Agrupar por unidad+semana para mostrar "Semana X" con sus enlaces debajo
+      const groups = [];
+      const map = new Map();
+      filtered.forEach(item => {
+        const key = item.unidad + '-' + item.semana;
+        if (!map.has(key)) {
+          const g = { unidad: item.unidad, semana: item.semana, items: [] };
+          map.set(key, g);
+          groups.push(g);
+        }
+        map.get(key).items.push(item);
+      });
+
+      grid.innerHTML = groups.map(g => {
+        const itemsHtml = g.items.map(item => {
+          const url = safeUrl(item.url);
+          const titulo = escapeHtml(item.titulo || 'Enlace sin título');
+          const desc = item.descripcion ? '<p class="lp-desc">' + escapeHtml(item.descripcion) + '</p>' : '';
+          const urlText = escapeHtml(item.url || '');
+          return '<div class="lp-link-item">' +
+            '<div class="lp-link-item-main">' +
+              '<h4 class="lp-link-title">' + titulo + '</h4>' +
+              desc +
+              '<a class="lp-url" href="' + url + '" target="_blank" rel="noopener noreferrer" title="' + urlText + '">' + urlText + '</a>' +
+            '</div>' +
+            '<div class="lp-actions">' +
+              '<a class="lp-btn lp-btn-primary" href="' + url + '" target="_blank" rel="noopener noreferrer">Abrir enlace</a>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        return '<section class="lp-week-group">' +
+          '<div class="lp-week-group-head">' +
+            '<div>' +
+              '<span class="lp-badge">Unidad ' + escapeHtml(g.unidad) + '</span>' +
+              '<h3 class="lp-week-title">Semana ' + String(g.semana).padStart(2,'0') + '</h3>' +
+              '<p class="lp-week-sub">' + g.items.length + (g.items.length === 1 ? ' enlace/video' : ' enlaces/videos') + ' en esta semana</p>' +
+            '</div>' +
+            '<a class="lp-btn lp-btn-ghost" href="../semanas/listar.jsp?unidad=' + encodeURIComponent(g.unidad) + '#semana-' + encodeURIComponent(g.semana) + '">Ver semana</a>' +
           '</div>' +
-          '<h3>' + titulo + '</h3>' +
-          desc +
-          '<a class="lp-url" href="' + url + '" target="_blank" rel="noopener noreferrer" title="' + urlText + '">' + urlText + '</a>' +
-          '<div class="lp-actions">' +
-            '<a class="lp-btn lp-btn-primary" href="' + url + '" target="_blank" rel="noopener noreferrer">Abrir enlace</a>' +
-            '<a class="lp-btn lp-btn-ghost" href="../semanas/listar.jsp?unidad=' + encodeURIComponent(item.unidad) + '#semana-' + encodeURIComponent(item.semana) + '">Ver semana</a>' +
-          '</div>' +
-        '</article>';
+          '<div class="lp-week-links">' + itemsHtml + '</div>' +
+        '</section>';
       }).join('');
     }
 
@@ -273,7 +302,11 @@
       } catch (e) {
         console.warn('Error cargando enlaces:', e);
         all = [];
+        grid.innerHTML = '<div class="lp-empty"><h3>No se pudieron cargar los enlaces</h3><p>Verifica que la web esté desplegada con la última versión de GitHub y que exista la tabla <b>enlace</b> en Supabase. (Detalle: ' + escapeHtml(String(e && e.message ? e.message : e)) + ')</p></div>';
+        lpCount.textContent = 'Error al cargar';
+        return;
       }
+      if (!Array.isArray(all)) all = [];
       updateStats();
       render();
     }
