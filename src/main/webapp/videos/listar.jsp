@@ -152,8 +152,11 @@
   <script>
   (() => {
     const CTX = (() => {
-      const parts = window.location.pathname.split('/');
-      if (parts.length >= 3) return '/' + parts[1];
+      const path = window.location.pathname;
+      const m = path.match(/^(.*)\/videos\/listar\.jsp$/);
+      if (m) return m[1];
+      const parts = path.split('/').filter(Boolean);
+      if (parts.length >= 2) return '/' + parts.slice(0, parts.length - 2).join('/');
       return '';
     })();
     const API = CTX + '/api/enlaces';
@@ -285,3 +288,4 @@
   </script>
 </body>
 </html>
+

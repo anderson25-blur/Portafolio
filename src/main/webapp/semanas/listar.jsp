@@ -884,10 +884,12 @@ for (int semana = semanaInicio; semana <= semanaFin; semana++) {
     "use strict";
 
     function contextPath() {
-        // /Portafolio/semanas/listar.jsp  -> /Portafolio
-        const parts = window.location.pathname.split('/');
-        // parts like ["", "Portafolio", "semanas", "listar.jsp"]
-        if (parts.length >= 3) return '/' + parts[1];
+        // Funciona con contexto /Portafolio/... y también en raíz /semanas/...
+        const p = window.location.pathname;
+        const m = p.match(/^(.*)\/semanas\/listar\.jsp$/);
+        if (m) return m[1];
+        const parts = p.split('/').filter(Boolean);
+        if (parts.length >= 2) return '/' + parts.slice(0, parts.length - 2).join('/');
         return '';
     }
     const CTX = contextPath();
@@ -1096,4 +1098,5 @@ for (int semana = semanaInicio; semana <= semanaFin; semana++) {
 
 </body>
 </html>
+
 
