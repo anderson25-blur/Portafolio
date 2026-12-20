@@ -830,11 +830,11 @@ for (int semana = semanaInicio; semana <= semanaFin; semana++) {
 
         </div>
     </section>
-  <button type="button" class="back-to-top" id="backToTop" aria-label="Volver a la primera semana">
+  <button type="button" class="back-to-top" id="backToTop" aria-label="Volver a la primera semana" title="Volver a la primera semana">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>
     </svg>
-    <span>Subir al inicio</span>
+    <span>Ir a la primera semana</span>
   </button>
 
 </main>
@@ -1108,7 +1108,7 @@ for (int semana = semanaInicio; semana <= semanaFin; semana++) {
   <script>
     (() => {
       const btn = document.getElementById('backToTop');
-      const target = document.getElementById('top-semanas') || document.querySelector('.section-head');
+      const target = document.getElementById('lista-semanas') || document.getElementById('top-semanas') || document.querySelector('.section-head');
       if (!btn || !target) return;
       const toggle = () => {
         const show = window.scrollY > 500;
