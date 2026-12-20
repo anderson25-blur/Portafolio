@@ -13,6 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css?v=5">
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/modern.css?v=1">
 </head>
 
 <body>
@@ -181,20 +182,27 @@
 
         <div class="hero-content">
 
+          <p class="hero-kicker">Portafolio académico 2026</p>
+
           <h1>
             Arquitectura<span>de Software</span>
           </h1>
 
           <p class="hero-sub">
-            Portafolio del curso desarrollado por el alumno Anderson Mayta:
-            4 unidades, 16 semanas, entregas e infografías en un solo lugar.
+            Portafolio del curso desarrollado por Anderson Mayta. Explora 4 unidades,
+            16 semanas, trabajos, infografías y enlaces en una experiencia moderna, clara y profesional.
           </p>
 
-          <a
-            href="#sobre-mi"
-            class="hero-cta">
-            Conóceme
-          </a>
+          <div class="hero-actions">
+            <a href="#sobre-mi" class="hero-cta">Conocer más</a>
+            <a href="unidades/listar.jsp" class="hero-cta hero-cta-ghost">Ver unidades</a>
+          </div>
+
+          <div class="hero-stats" aria-label="Resumen del portafolio">
+            <div class="hero-stat"><span class="hero-stat-num">4</span><span class="hero-stat-label">Unidades</span></div>
+            <div class="hero-stat"><span class="hero-stat-num">16</span><span class="hero-stat-label">Semanas</span></div>
+            <div class="hero-stat"><span class="hero-stat-num">24/7</span><span class="hero-stat-label">Acceso</span></div>
+          </div>
 
         </div>
 
@@ -721,6 +729,7 @@
   <script src="js/main.js?v=2"></script>
   <script src="js/tema-moto.js?v=1" defer></script>
   <script src="js/llamas-hover.js?v=1" defer></script>
+  <script src="js/assistant.js?v=1" defer></script>
 
 </body>
 </html>

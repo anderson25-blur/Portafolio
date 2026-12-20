@@ -393,6 +393,7 @@
             *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
         }
     </style>
+  <link rel="stylesheet" href="../css/modern.css?v=1">
 </head>
 
 <body>
@@ -513,5 +514,6 @@
 
     document.addEventListener('DOMContentLoaded', verificarSesion);
 </script>
+  <script src="../js/assistant.js?v=1" defer></script>
 </body>
 </html>

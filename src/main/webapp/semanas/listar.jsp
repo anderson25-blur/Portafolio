@@ -382,6 +382,7 @@ body.viewer-open{overflow:hidden}
 }
 
     </style>
+  <link rel="stylesheet" href="../css/modern.css?v=1">
 </head>
 
 <body class="miportafolio-unidad">
@@ -1096,6 +1097,7 @@ for (int semana = semanaInicio; semana <= semanaFin; semana++) {
 })();
 </script>
 
+  <script src="../js/assistant.js?v=1" defer></script>
 </body>
 </html>
 
