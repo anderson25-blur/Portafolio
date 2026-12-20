@@ -392,7 +392,7 @@ body.viewer-open{overflow:hidden}
 
         <!-- ENCABEZADO -->
 
-        <div class="section-head">
+        <div class="section-head" id="top-semanas">
 
             <p class="eyebrow">ARQUITECTURA DE SOFTWARE</p>
 
@@ -402,15 +402,16 @@ body.viewer-open{overflow:hidden}
 
             <p class="unidad-descripcion"><%= descripcionUnidad %></p>
 
-            <a class="btn-back" href="../unidades/listar.jsp">
-                ← Volver a unidades
-            </a>
+            <div class="unit-hero-actions">
+              <a class="btn-back" href="../unidades/listar.jsp">&#8592; Volver a unidades</a>
+              <a class="btn-back btn-jump-weeks" href="#lista-semanas">Ver semanas</a>
+            </div>
 
         </div>
 
         <!-- SEMANAS -->
 
-        <div class="semanas-lista">
+        <div class="semanas-lista" id="lista-semanas">
 
 <%
 for (int semana = semanaInicio; semana <= semanaFin; semana++) {
@@ -829,6 +830,13 @@ for (int semana = semanaInicio; semana <= semanaFin; semana++) {
 
         </div>
     </section>
+  <button type="button" class="back-to-top" id="backToTop" aria-label="Volver a la primera semana">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>
+    </svg>
+    <span>Subir al inicio</span>
+  </button>
+
 </main>
 
 <!-- =============================================
@@ -1097,6 +1105,22 @@ for (int semana = semanaInicio; semana <= semanaFin; semana++) {
 })();
 </script>
 
+  <script>
+    (() => {
+      const btn = document.getElementById('backToTop');
+      const target = document.getElementById('top-semanas') || document.querySelector('.section-head');
+      if (!btn || !target) return;
+      const toggle = () => {
+        const show = window.scrollY > 500;
+        btn.classList.toggle('is-visible', show);
+      };
+      window.addEventListener('scroll', toggle, { passive: true });
+      toggle();
+      btn.addEventListener('click', () => {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    })();
+  </script>
   <script src="../js/assistant.js?v=1" defer></script>
 </body>
 </html>

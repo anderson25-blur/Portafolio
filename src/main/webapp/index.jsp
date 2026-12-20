@@ -133,49 +133,22 @@
     </header>
 
 
-    <!-- ===================== HERO ===================== -->
-    <section class="hero">
+        <!-- ===================== HERO ===================== -->
+    <section class="hero" id="inicio">
 
-      <div
-        class="hero-bg-glow"
-        aria-hidden="true">
+      <div class="moto-bg" aria-hidden="true">
+        <div class="moto-bg-image"></div>
+        <div class="moto-bg-image moto-bg-image-2"></div>
+        <div class="moto-speed-lines">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="moto-road"></div>
+        <div class="moto-glow moto-glow-a"></div>
+        <div class="moto-glow moto-glow-b"></div>
       </div>
 
-
-      <svg
-        class="hero-lines"
-        viewBox="0 0 600 520"
-        preserveAspectRatio="none"
-        aria-hidden="true">
-
-        <line
-          x1="-20"
-          y1="0"
-          x2="380"
-          y2="520"
-          stroke="var(--cyan)"
-          stroke-width="2"
-          opacity=".4"/>
-
-        <line
-          x1="40"
-          y1="0"
-          x2="440"
-          y2="520"
-          stroke="var(--steel)"
-          stroke-width="1"
-          opacity=".2"/>
-
-        <line
-          x1="100"
-          y1="0"
-          x2="500"
-          y2="520"
-          stroke="var(--lime)"
-          stroke-width="1"
-          opacity=".25"/>
-
-      </svg>
+      <div class="hero-bg-glow" aria-hidden="true"></div>
 
 
       <div class="hero-inner">
