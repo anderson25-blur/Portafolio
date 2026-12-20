@@ -16,10 +16,15 @@ import java.io.IOException;
 
 /**
  * Deja pasar la petición solo si hay una sesión activa con rol "admin".
- * Se aplica a /api/archivos/subir y /api/archivos/eliminar: cualquier
- * visitante puede ver y descargar, pero solo el admin puede subir o borrar.
+ * Se aplica a endpoints de escritura: cualquier visitante puede ver y descargar,
+ * pero solo el admin puede subir, borrar o crear/eliminar enlaces.
  */
-@WebFilter(urlPatterns = {"/api/archivos/subir", "/api/archivos/eliminar"})
+@WebFilter(urlPatterns = {
+        "/api/archivos/subir",
+        "/api/archivos/eliminar",
+        "/api/enlaces/crear",
+        "/api/enlaces/eliminar"
+})
 public class AdminFilter implements Filter {
 
     @Override

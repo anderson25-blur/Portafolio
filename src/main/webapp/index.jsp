@@ -68,17 +68,11 @@
 
 
       <!-- ===================== NAVEGACIÓN ===================== -->
-      <nav class="hud-nav">
-
-        <a href="#sobre-mi">
-          Sobre mí
-        </a>
-
-        <!-- Las infografías ahora se gestionan dentro de cada semana -->
-        <a href="unidades/listar.jsp">
-          Unidades del ciclo
-        </a>
-
+            <!-- ===================== NAVEGACION ===================== -->
+      <nav class="hud-nav" aria-label="Navegación principal">
+        <a href="#sobre-mi">Sobre mí</a>
+        <a href="unidades/listar.jsp">Unidades</a>
+        <a href="videos/listar.jsp">Enlaces y videos</a>
       </nav>
 
 

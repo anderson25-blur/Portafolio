@@ -878,304 +878,216 @@ for (int semana = semanaInicio; semana <= semanaFin; semana++) {
 <script>
 /* =========================================================
    GESTIÓN DE ENLACES POR UNIDAD Y SEMANA
-   (se guardan en localStorage: solo se ven en este navegador)
+   Guarda en Supabase via /api/enlaces (visible en cualquier dispositivo).
    ========================================================= */
-
 (() => {
     "use strict";
 
-    const PREFIJO = "miportafolio_enlaces_v1";
-
-    function obtenerClave(semanaElemento) {
-        return PREFIJO
-            + "_"
-            + semanaElemento.dataset.unidad
-            + "_"
-            + semanaElemento.dataset.semana;
+    function contextPath() {
+        // /Portafolio/semanas/listar.jsp  -> /Portafolio
+        const parts = window.location.pathname.split('/');
+        // parts like ["", "Portafolio", "semanas", "listar.jsp"]
+        if (parts.length >= 3) return '/' + parts[1];
+        return '';
     }
+    const CTX = contextPath();
+    const API = {
+        listar: CTX + '/api/enlaces',
+        crear: CTX + '/api/enlaces/crear',
+        eliminar: CTX + '/api/enlaces/eliminar'
+    };
 
     function obtenerURLSegura(valor) {
         try {
-            const url = new URL(valor.trim());
-
-            if (url.protocol !== "https:" && url.protocol !== "http:") {
-                return null;
-            }
-
+            const url = new URL((valor || '').trim());
+            if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
             return url.href;
-        } catch (error) {
+        } catch (e) {
             return null;
         }
     }
 
-    function leerEnlaces(clave) {
-        try {
-            const datos = JSON.parse(
-                localStorage.getItem(clave) || "[]"
-            );
-
-            return Array.isArray(datos) ? datos : [];
-        } catch (error) {
-            console.error("Error al leer los enlaces:", error);
-            return [];
-        }
-    }
-
-    function guardarEnlaces(clave, enlaces) {
-        try {
-            localStorage.setItem(clave, JSON.stringify(enlaces));
-            return true;
-        } catch (error) {
-            console.error("Error al guardar los enlaces:", error);
-            return false;
-        }
+    async function leerJSON(res) {
+        try { return await res.json(); }
+        catch (e) { return { ok: false, error: 'Respuesta no válida del servidor (HTTP ' + res.status + ').' }; }
     }
 
     function crearElemento(etiqueta, clase, texto) {
-        const elemento = document.createElement(etiqueta);
-
-        if (clase) {
-            elemento.className = clase;
-        }
-
-        if (texto !== undefined) {
-            elemento.textContent = texto;
-        }
-
-        return elemento;
+        const el = document.createElement(etiqueta);
+        if (clase) el.className = clase;
+        if (texto !== undefined) el.textContent = texto;
+        return el;
     }
 
-    /*
-     * El formulario de enlaces es admin-only: si main.js lo
-     * muestra, el usuario es administrador.
-     */
     function esAdministrador(formulario) {
-        return !formulario.hidden;
+        return formulario && !formulario.hidden;
     }
 
     function inicializarEnlaces(semanaElemento) {
-        const formulario = semanaElemento.querySelector(
-            "[data-enlace-form]"
-        );
+        const formulario = semanaElemento.querySelector('[data-enlace-form]');
+        const lista = semanaElemento.querySelector('[data-enlaces-lista]');
+        const contador = semanaElemento.querySelector('[data-enlace-count]');
+        if (!formulario || !lista || !contador) return;
 
-        const lista = semanaElemento.querySelector(
-            "[data-enlaces-lista]"
-        );
+        const unidad = semanaElemento.dataset.unidad;
+        const semana = semanaElemento.dataset.semana;
+        const campoTitulo = formulario.querySelector('[data-enlace-titulo]');
+        const campoURL = formulario.querySelector('[data-enlace-url]');
+        const campoDescripcion = formulario.querySelector('[data-enlace-descripcion]');
+        const mensaje = formulario.querySelector('[data-enlace-feedback]');
 
-        const contador = semanaElemento.querySelector(
-            "[data-enlace-count]"
-        );
+        let enlaces = [];
 
-        if (!formulario || !lista || !contador) {
-            return;
+        function setMensaje(texto, esError) {
+            if (!mensaje) return;
+            mensaje.textContent = texto || '';
+            mensaje.style.color = esError ? '#ff8b7d' : '';
         }
 
-        const clave = obtenerClave(semanaElemento);
-
-        const campoTitulo = formulario.querySelector(
-            "[data-enlace-titulo]"
-        );
-
-        const campoURL = formulario.querySelector(
-            "[data-enlace-url]"
-        );
-
-        const campoDescripcion = formulario.querySelector(
-            "[data-enlace-descripcion]"
-        );
-
-        const mensaje = formulario.querySelector(
-            "[data-enlace-feedback]"
-        );
-
         function renderizar() {
-            const enlaces = leerEnlaces(clave);
-            const administrador = esAdministrador(formulario);
-
-            contador.textContent =
-                enlaces.length
-                + (enlaces.length === 1 ? " enlace" : " enlaces");
-
+            const admin = esAdministrador(formulario);
+            contador.textContent = enlaces.length + (enlaces.length === 1 ? ' enlace' : ' enlaces');
             lista.replaceChildren();
 
             if (enlaces.length === 0) {
-                lista.appendChild(
-                    crearElemento(
-                        "p",
-                        "enlaces-vacio",
-                        "Todavía no se han agregado enlaces para esta semana."
-                    )
-                );
-
+                lista.appendChild(crearElemento(
+                    'p',
+                    'enlaces-vacio',
+                    admin
+                        ? 'Todavía no se han agregado enlaces para esta semana.'
+                        : 'Aún no hay enlaces disponibles para esta semana.'
+                ));
                 return;
             }
 
             enlaces.forEach(enlace => {
-                const tarjeta = crearElemento("article", "enlace-card");
+                const tarjeta = crearElemento('article', 'enlace-card');
+                const informacion = crearElemento('div', 'enlace-card-info');
 
-                const informacion = crearElemento(
-                    "div",
-                    "enlace-card-info"
-                );
+                informacion.appendChild(crearElemento('h4', 'enlace-card-title', enlace.titulo || 'Enlace'));
 
-                informacion.appendChild(
-                    crearElemento(
-                        "h4",
-                        "enlace-card-title",
-                        enlace.titulo
-                    )
-                );
-
-                const enlaceURL = crearElemento(
-                    "a",
-                    "enlace-url",
-                    enlace.url
-                );
-
+                const enlaceURL = crearElemento('a', 'enlace-url', enlace.url || '');
                 enlaceURL.href = enlace.url;
-                enlaceURL.target = "_blank";
-                enlaceURL.rel = "noopener noreferrer";
-
+                enlaceURL.target = '_blank';
+                enlaceURL.rel = 'noopener noreferrer';
                 informacion.appendChild(enlaceURL);
 
                 if (enlace.descripcion) {
-                    informacion.appendChild(
-                        crearElemento(
-                            "p",
-                            "enlace-card-description",
-                            enlace.descripcion
-                        )
-                    );
+                    informacion.appendChild(crearElemento('p', 'enlace-card-description', enlace.descripcion));
                 }
 
-                const acciones = crearElemento(
-                    "div",
-                    "enlace-card-actions"
-                );
-
-                const botonAbrir = crearElemento(
-                    "a",
-                    "btn btn-small",
-                    "↗ Abrir"
-                );
-
+                const acciones = crearElemento('div', 'enlace-card-actions');
+                const botonAbrir = crearElemento('a', 'btn btn-small', 'Abrir enlace');
                 botonAbrir.href = enlace.url;
-                botonAbrir.target = "_blank";
-                botonAbrir.rel = "noopener noreferrer";
-
+                botonAbrir.target = '_blank';
+                botonAbrir.rel = 'noopener noreferrer';
                 acciones.appendChild(botonAbrir);
 
-                /* Solo el administrador ve el botón Eliminar. */
-
-                if (administrador) {
-                    const botonEliminar = crearElemento(
-                        "button",
-                        "btn btn-small btn-danger",
-                        "Eliminar"
-                    );
-
-                    botonEliminar.type = "button";
-
-                    botonEliminar.addEventListener("click", () => {
-                        if (!window.confirm("¿Deseas eliminar este enlace?")) {
-                            return;
+                if (admin) {
+                    const botonEliminar = crearElemento('button', 'btn btn-small btn-danger', 'Eliminar');
+                    botonEliminar.type = 'button';
+                    botonEliminar.addEventListener('click', async () => {
+                        if (!window.confirm('¿Deseas eliminar este enlace?')) return;
+                        botonEliminar.disabled = true;
+                        try {
+                            const res = await fetch(API.eliminar + '?id=' + encodeURIComponent(enlace.id), { method: 'POST' });
+                            const data = await leerJSON(res);
+                            if (!res.ok || !data.ok) {
+                                alert(data.error || 'No se pudo eliminar el enlace.');
+                                return;
+                            }
+                            enlaces = enlaces.filter(x => x.id !== enlace.id);
+                            renderizar();
+                        } catch (err) {
+                            console.error('Error eliminando enlace:', err);
+                            alert('No se pudo conectar con el servidor.');
+                        } finally {
+                            botonEliminar.disabled = false;
                         }
-
-                        const actualizados = leerEnlaces(clave).filter(
-                            elemento => elemento.id !== enlace.id
-                        );
-
-                        if (!guardarEnlaces(clave, actualizados)) {
-                            alert("No se pudo eliminar el enlace.");
-                            return;
-                        }
-
-                        renderizar();
                     });
-
                     acciones.appendChild(botonEliminar);
                 }
 
                 tarjeta.appendChild(informacion);
                 tarjeta.appendChild(acciones);
-
                 lista.appendChild(tarjeta);
             });
         }
 
-        formulario.addEventListener("submit", evento => {
-            evento.preventDefault();
+        async function cargar() {
+            try {
+                const res = await fetch(API.listar + '?unidad=' + encodeURIComponent(unidad) + '&semana=' + encodeURIComponent(semana), {
+                    headers: { 'Accept': 'application/json' }
+                });
+                const data = await leerJSON(res);
+                if (res.ok && data.ok && Array.isArray(data.enlaces)) {
+                    enlaces = data.enlaces;
+                } else {
+                    enlaces = [];
+                    // Si la tabla no existe aún, no asustamos al visitante; mostramos vacío.
+                    if (data && data.error) console.warn('Enlaces:', data.error);
+                }
+            } catch (err) {
+                console.warn('No se pudieron cargar los enlaces:', err);
+                enlaces = [];
+            }
+            renderizar();
+        }
 
+        formulario.addEventListener('submit', async (evento) => {
+            evento.preventDefault();
             const titulo = campoTitulo.value.trim();
             const url = obtenerURLSegura(campoURL.value);
             const descripcion = campoDescripcion.value.trim();
+            setMensaje('', false);
 
-            mensaje.textContent = "";
+            if (!titulo) { setMensaje('Escribe el nombre del enlace.', true); campoTitulo.focus(); return; }
+            if (!url) { setMensaje('Ingresa una URL válida con http:// o https://.', true); campoURL.focus(); return; }
 
-            if (!titulo) {
-                mensaje.textContent = "Escribe el nombre del enlace.";
-                campoTitulo.focus();
-                return;
+            const submitBtn = formulario.querySelector('button[type="submit"]');
+            if (submitBtn) submitBtn.disabled = true;
+            try {
+                const res = await fetch(API.crear, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ unidad: Number(unidad), semana: Number(semana), titulo, url, descripcion })
+                });
+                const data = await leerJSON(res);
+                if (!res.ok || !data.ok) {
+                    setMensaje(data.error || 'No se pudo guardar el enlace.', true);
+                    return;
+                }
+                formulario.reset();
+                setMensaje('Enlace guardado correctamente.', false);
+                if (data.enlace) {
+                    enlaces.push(data.enlace);
+                    renderizar();
+                } else {
+                    await cargar();
+                }
+            } catch (err) {
+                console.error('Error guardando enlace:', err);
+                setMensaje('No se pudo conectar con el servidor.', true);
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
             }
-
-            if (!url) {
-                mensaje.textContent =
-                    "Ingresa una URL válida con http:// o https://.";
-
-                campoURL.focus();
-                return;
-            }
-
-            const enlaces = leerEnlaces(clave);
-
-            enlaces.push({
-                id: Date.now().toString(36)
-                    + Math.random().toString(36).slice(2, 8),
-                titulo: titulo,
-                url: url,
-                descripcion: descripcion
-            });
-
-            if (!guardarEnlaces(clave, enlaces)) {
-                mensaje.textContent =
-                    "No se pudo guardar. Revisa el almacenamiento del navegador.";
-
-                return;
-            }
-
-            formulario.reset();
-
-            mensaje.textContent = "Enlace agregado correctamente.";
-
-            renderizar();
         });
 
-        /*
-         * Cuando main.js muestra u oculta el formulario
-         * (inicio o cierre de sesión), volvemos a pintar
-         * la lista para mostrar u ocultar "Eliminar".
-         */
+        // Re-render cuando main.js muestra/oculta el form admin (login/logout)
+        new MutationObserver(renderizar).observe(formulario, { attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
 
-        new MutationObserver(renderizar).observe(formulario, {
-            attributes: true,
-            attributeFilter: ["hidden"]
-        });
+        // También escuchar el evento de sesión cambiada si main.js lo dispara
+        document.addEventListener('miportafolio:sesion-cambiada', renderizar);
 
-        renderizar();
+        cargar();
     }
 
     function iniciar() {
-        document
-            .querySelectorAll(".semana-item")
-            .forEach(inicializarEnlaces);
+        document.querySelectorAll('.semana-item').forEach(inicializarEnlaces);
     }
 
-    if (document.readyState === "loading") {
-        document.addEventListener(
-            "DOMContentLoaded",
-            iniciar,
-            { once: true }
-        );
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', iniciar, { once: true });
     } else {
         iniciar();
     }
@@ -1184,3 +1096,4 @@ for (int semana = semanaInicio; semana <= semanaFin; semana++) {
 
 </body>
 </html>
+

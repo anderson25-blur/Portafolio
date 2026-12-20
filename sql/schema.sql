@@ -222,3 +222,24 @@ alter table public.archivo enable row level security;
 --   ✓ Eliminar archivos
 --
 -- ============================================================
+
+-- ============================================================
+-- TABLA: ENLACE (videos, repositorios, demos, etc. por semana)
+-- ============================================================
+
+create table if not exists public.enlace (
+  id uuid primary key default uuid_generate_v4(),
+  unidad smallint not null check (unidad between 1 and 4),
+  semana smallint not null check (semana between 1 and 16),
+  titulo text not null,
+  url text not null,
+  descripcion text,
+  creado_por text,
+  creado_en timestamptz not null default now()
+);
+
+create index if not exists enlace_unidad_semana_idx
+  on public.enlace (unidad, semana);
+
+alter table public.enlace enable row level security;
+-- (sin políticas: el acceso se hace solo via backend con service_role)
